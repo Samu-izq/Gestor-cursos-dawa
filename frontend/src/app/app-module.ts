@@ -4,16 +4,16 @@ import { FormsModule } from '@angular/forms';
 
 import { App } from './app';
 import { Header } from './components/header/header';
-import { ListaCursos } from './components/lista-cursos/lista-cursos';
-import { FormularioCurso } from './components/formulario-curso/formulario-curso';
+import { Lista } from './components/lista/lista';
+import { Formulario } from './components/formulario/formulario';
 import { Footer } from './components/footer/footer';
 
 @NgModule({
   declarations: [
     App,
     Header,
-    ListaCursos,
-    FormularioCurso,
+    Lista,
+    Formulario,
     Footer
   ],
   imports: [
