@@ -3,10 +3,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<GestorCursos.API.Services.CursoService>();
 
 builder.Services.AddControllers();
-//builder.Services.AddEndpointsApiExplorer();
-//builder.Services.AddSwaggerGen();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI();
 
 
 app.UseHttpsRedirection();
