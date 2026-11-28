@@ -4,7 +4,11 @@
     <span class="badge bg-primary ms-2">{{ cursos().length }}</span>
   </h2>
 
-  <p *ngIf="cursos().length === 0" class="text-secondary mb-0">
+  <div *ngIf="error()" class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+
+  <p *ngIf="cargando()" class="text-secondary">Cargando cursos…</p>
+
+  <p *ngIf="cursos().length === 0 && !cargando() && !error()" class="text-secondary mb-0">
     No hay cursos registrados. Usa el formulario para agregar uno.
   </p>
 
@@ -30,7 +34,7 @@
             </span>
           </td>
           <td class="text-end text-nowrap">
-            <button type="button" class="btn btn-sm btn-outline-info me-2" (click)="alternarEstado(curso.id)">
+            <button type="button" class="btn btn-sm btn-outline-info me-2" (click)="alternarEstado(curso)">
               Cambiar estado
             </button>
             <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(curso.id)">

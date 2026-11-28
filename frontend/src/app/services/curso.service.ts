@@ -1,32 +1,76 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
 import { Curso } from '../models/curso';
 
+/** URL base de la API de cursos (ASP.NET Core, puerto 5106 según launchSettings.json). */
+const API_CURSOS = 'http://localhost:5106/api/cursos';
+
+export type NuevoCurso = Omit<Curso, 'id'>;
+
 /**
- * Estado compartido de los cursos en el frontend.
- * Los datos viven en memoria (igual que la lista del backend), así que se reinician al recargar la página.
+ * Estado de los cursos en el frontend, sincronizado con la API.
+ * La lista se carga desde GET /api/cursos al crear el servicio; cada cambio
+ * se envía a la API y solo se refleja en pantalla cuando el backend responde bien.
  */
 @Injectable({ providedIn: 'root' })
 export class CursoService {
-  private siguienteId = 4;
+  private readonly http = inject(HttpClient);
 
-  readonly cursos = signal<Curso[]>([
-    { id: 1, nombre: 'Desarrollo de Aplicaciones Web Avanzado', docente: 'Ing. Guayaquil', activo: true },
-    { id: 2, nombre: 'Arquitectura de Software', docente: 'Dr. Torres', activo: true },
-    { id: 3, nombre: 'Administración de Base de Datos', docente: 'Ing. Mendoza', activo: false },
-  ]);
+  readonly cursos = signal<Curso[]>([]);
+  readonly cargando = signal(false);
+  readonly error = signal<string | null>(null);
 
-  agregar(datos: Omit<Curso, 'id'>): void {
-    const nuevo: Curso = { id: this.siguienteId++, ...datos };
-    this.cursos.update((lista) => [...lista, nuevo]);
+  constructor() {
+    this.cargar();
   }
 
-  cambiarEstado(id: number): void {
-    this.cursos.update((lista) =>
-      lista.map((curso) => (curso.id === id ? { ...curso, activo: !curso.activo } : curso))
-    );
+  cargar(): void {
+    this.cargando.set(true);
+    this.http.get<Curso[]>(API_CURSOS).subscribe({
+      next: (datos) => {
+        this.cursos.set(datos);
+        this.cargando.set(false);
+        this.error.set(null);
+      },
+      error: () => this.fallar('No se pudo cargar la lista de cursos. ¿Está encendida la API?'),
+    });
+  }
+
+  agregar(datos: NuevoCurso): void {
+    this.http.post<Curso>(API_CURSOS, datos).subscribe({
+      next: (creado) => {
+        this.cursos.update((lista) => [...lista, creado]);
+        this.error.set(null);
+      },
+      error: () => this.fallar('No se pudo guardar el curso.'),
+    });
+  }
+
+  cambiarEstado(curso: Curso): void {
+    const cambios: NuevoCurso = { nombre: curso.nombre, docente: curso.docente, activo: !curso.activo };
+    this.http.put(`${API_CURSOS}/${curso.id}`, cambios).subscribe({
+      next: () => {
+        this.cursos.update((lista) =>
+          lista.map((c) => (c.id === curso.id ? { ...c, activo: cambios.activo } : c))
+        );
+        this.error.set(null);
+      },
+      error: () => this.fallar('No se pudo cambiar el estado del curso.'),
+    });
   }
 
   eliminar(id: number): void {
-    this.cursos.update((lista) => lista.filter((curso) => curso.id !== id));
+    this.http.delete(`${API_CURSOS}/${id}`).subscribe({
+      next: () => {
+        this.cursos.update((lista) => lista.filter((c) => c.id !== id));
+        this.error.set(null);
+      },
+      error: () => this.fallar('No se pudo eliminar el curso.'),
+    });
+  }
+
+  private fallar(mensaje: string): void {
+    this.cargando.set(false);
+    this.error.set(mensaje);
   }
 }

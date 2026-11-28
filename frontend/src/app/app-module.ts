@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { provideHttpClient } from '@angular/common/http';
 
 import { App } from './app';
 import { Header } from './components/header/header';
@@ -20,7 +21,7 @@ import { Footer } from './components/footer/footer';
     BrowserModule,
     FormsModule
   ],
-  providers: [],
+  providers: [provideHttpClient()],
   bootstrap: [App]
 })
 export class AppModule { }
