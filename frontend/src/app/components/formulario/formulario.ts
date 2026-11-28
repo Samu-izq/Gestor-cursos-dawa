@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CursoService } from '../../services/curso.service';
 
 @Component({
@@ -9,6 +9,10 @@ import { CursoService } from '../../services/curso.service';
 })
 export class Formulario {
   private readonly servicio = inject(CursoService);
+
+  protected readonly abierto = signal(false);
+  protected readonly guardando = signal(false);
+  protected readonly errorEnvio = signal<string | null>(null);
 
   protected nombre = '';
   protected docente = '';
@@ -23,17 +27,38 @@ export class Formulario {
     return this.enviado && this.docente.trim() === '';
   }
 
+  protected abrir(): void {
+    this.limpiar();
+    this.abierto.set(true);
+  }
+
+  protected cerrar(): void {
+    if (!this.guardando()) {
+      this.abierto.set(false);
+    }
+  }
+
   protected guardar(): void {
     this.enviado = true;
     if (this.nombreInvalido || this.docenteInvalido) {
       return;
     }
-    this.servicio.agregar({
-      nombre: this.nombre.trim(),
-      docente: this.docente.trim(),
-      activo: this.activo,
-    });
-    this.limpiar();
+
+    this.guardando.set(true);
+    this.errorEnvio.set(null);
+    this.servicio
+      .agregar({ nombre: this.nombre.trim(), docente: this.docente.trim(), activo: this.activo })
+      .subscribe({
+        next: () => {
+          this.guardando.set(false);
+          this.abierto.set(false);
+          this.limpiar();
+        },
+        error: () => {
+          this.guardando.set(false);
+          this.errorEnvio.set('No se pudo guardar el curso. Intenta de nuevo.');
+        },
+      });
   }
 
   protected limpiar(): void {
@@ -41,5 +66,6 @@ export class Formulario {
     this.docente = '';
     this.activo = true;
     this.enviado = false;
+    this.errorEnvio.set(null);
   }
 }

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { Curso } from '../models/curso';
 
 /** URL base de la API de cursos (ASP.NET Core, puerto 5106 según launchSettings.json). */
@@ -36,14 +37,11 @@ export class CursoService {
     });
   }
 
-  agregar(datos: NuevoCurso): void {
-    this.http.post<Curso>(API_CURSOS, datos).subscribe({
-      next: (creado) => {
-        this.cursos.update((lista) => [...lista, creado]);
-        this.error.set(null);
-      },
-      error: () => this.fallar('No se pudo guardar el curso.'),
-    });
+  /** Envía el curso a la API; quien llama decide qué mostrar según el resultado. */
+  agregar(datos: NuevoCurso): Observable<Curso> {
+    return this.http.post<Curso>(API_CURSOS, datos).pipe(
+      tap((creado) => this.cursos.update((lista) => [...lista, creado]))
+    );
   }
 
   cambiarEstado(curso: Curso): void {

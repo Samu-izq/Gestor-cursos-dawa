@@ -32,7 +32,7 @@ describe('CursoService', () => {
   });
 
   it('agrega un curso con POST y lo añade con el id que devuelve la API', () => {
-    servicio.agregar({ nombre: 'Curso D', docente: 'Ing. D', activo: true });
+    servicio.agregar({ nombre: 'Curso D', docente: 'Ing. D', activo: true }).subscribe();
 
     const req = httpMock.expectOne(API);
     expect(req.request.method).toBe('POST');
@@ -50,12 +50,15 @@ describe('CursoService', () => {
     expect(servicio.cursos().map((c) => c.id)).toEqual([2]);
   });
 
-  it('muestra un mensaje de error si la API falla al guardar', () => {
-    servicio.agregar({ nombre: 'Curso D', docente: 'Ing. D', activo: true });
+  it('no agrega el curso a la lista si la API falla al guardar', () => {
+    let fallo = false;
+    servicio.agregar({ nombre: 'Curso D', docente: 'Ing. D', activo: true }).subscribe({
+      error: () => (fallo = true),
+    });
 
     httpMock.expectOne(API).flush('error', { status: 500, statusText: 'Server Error' });
 
-    expect(servicio.error()).toBe('No se pudo guardar el curso.');
+    expect(fallo).toBe(true);
     expect(servicio.cursos().length).toBe(2);
   });
 });
