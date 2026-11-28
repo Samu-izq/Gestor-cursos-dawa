@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AppModule } from '../../app-module';
 import { Lista } from './lista';
 
 describe('Lista', () => {
@@ -7,7 +8,7 @@ describe('Lista', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [Lista],
+      imports: [AppModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Lista);

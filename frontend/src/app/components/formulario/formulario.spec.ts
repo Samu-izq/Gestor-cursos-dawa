@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { AppModule } from '../../app-module';
 import { Formulario } from './formulario';
 import { CursoService } from '../../services/curso.service';
 
@@ -10,8 +10,7 @@ describe('Formulario', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [Formulario],
-      imports: [FormsModule],
+      imports: [AppModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Formulario);

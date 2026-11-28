@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AppModule } from '../../app-module';
 import { Header } from './header';
 
 describe('Header', () => {
@@ -7,7 +8,7 @@ describe('Header', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [Header],
+      imports: [AppModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Header);
