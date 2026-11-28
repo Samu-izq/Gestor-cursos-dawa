@@ -10,7 +10,7 @@
     <p *ngIf="cargando()" class="text-body-secondary">Cargando cursos…</p>
 
     <p *ngIf="cursos().length === 0 && !cargando() && !error()" class="text-body-secondary mb-0">
-      No hay cursos registrados. Usa el formulario para agregar uno.
+      No hay cursos registrados.
     </p>
 
     <div *ngIf="cursos().length > 0" class="table-responsive">
