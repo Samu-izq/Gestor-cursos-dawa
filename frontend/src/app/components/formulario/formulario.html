@@ -1,1 +1,44 @@
-<p>formulario works!</p>
+<div class="glass-card p-4">
+  <h2 class="h5 mb-3">Registrar nuevo curso</h2>
+
+  <form (ngSubmit)="guardar()" novalidate>
+    <div class="mb-3">
+      <label for="nombre" class="form-label">Nombre del curso</label>
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        class="form-control form-control-dark"
+        placeholder="Ej. Programación Móvil"
+        [(ngModel)]="nombre"
+        [class.is-invalid]="nombreInvalido"
+      />
+      <div *ngIf="nombreInvalido" class="text-danger small mt-1">El nombre es obligatorio.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="docente" class="form-label">Docente</label>
+      <input
+        id="docente"
+        name="docente"
+        type="text"
+        class="form-control form-control-dark"
+        placeholder="Ej. Ing. Pérez"
+        [(ngModel)]="docente"
+        [class.is-invalid]="docenteInvalido"
+      />
+      <div *ngIf="docenteInvalido" class="text-danger small mt-1">El docente es obligatorio.</div>
+    </div>
+
+    <div class="mb-4">
+      <label for="estado" class="form-label">Estado</label>
+      <select id="estado" name="estado" class="form-select form-select-dark" [(ngModel)]="activo">
+        <option [ngValue]="true">Activo</option>
+        <option [ngValue]="false">Inactivo</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-neon w-100 py-2">Guardar curso</button>
+    <button type="button" class="btn btn-outline-secondary w-100 mt-2" (click)="limpiar()">Limpiar</button>
+  </form>
+</div>
